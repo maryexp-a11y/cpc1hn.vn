@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Web Tổng Export Dược phẩm</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Outfit & Plus Jakarta Sans via Google Fonts -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+                <div class="brand-name">PharmaExport</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="tab-cam-co" id="nav-cam-co">
+                    <i class="fa-solid fa-flag"></i>
+                    <span>Cắm Cờ (Flagging)</span>
+                </li>
+                <li class="nav-item" data-tab="tab-pex-code" id="nav-pex-code">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span>P-ex Agreement</span>
+                </li>
+                <li class="nav-item" data-tab="tab-ho-so" id="nav-ho-so">
+                    <i class="fa-solid fa-file-medical"></i>
+                    <span>Đăng ký Hồ sơ</span>
+                </li>
+                <li class="nav-item" data-tab="tab-don-hang" id="nav-don-hang">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Đơn Hàng (Orders)</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px; margin-bottom: 8px;">
+                    <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Chế độ giao diện</span>
+                    <button class="theme-toggle-btn" id="theme-toggle" title="Đổi màu sáng/tối">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar" id="current-user-avatar">TL</div>
+                    <div class="user-info">
+                        <span class="user-name" id="current-user-name">Nguyễn Văn Minh</span>
+                        <span class="user-role-badge" id="current-user-role-badge">Lead Team</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Simulated Role Control panel at top -->
+            <div class="role-control-panel">
+                <div class="role-info-text">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span><strong>Phần mềm thử nghiệm phân quyền:</strong> Chuyển vai trò để test giao diện của 20 nhân viên hoặc Sếp Lead.</span>
+                </div>
+                <div class="role-switcher-buttons">
+                    <button class="btn-role active" data-role="lead" id="role-btn-lead">
+                        <i class="fa-solid fa-crown" style="margin-right: 4px;"></i> Team Lead (Minh.NV)
+                    </button>
+                    <button class="btn-role" data-role="sales" id="role-btn-sales">
+                        <i class="fa-solid fa-user-tie" style="margin-right: 4px;"></i> Export Sales (Lan.TT)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Header -->
+            <header class="header-bar">
+                <div class="header-title-area">
+                    <h1 id="page-title">Quản lý Cắm Cờ (Flagging Module)</h1>
+                    <p id="page-subtitle">Quản lý Ownership, kiểm soát trùng contact & phân loại Distributor thị trường.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-open-create-company">
+                        <i class="fa-solid fa-plus"></i> Thêm Công ty Raw mới
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Cards Grid (Customized for Grey/Yellow/Green Flags) -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-details">
+                        <p>Tổng số Công ty</p>
+                        <div class="metric-value" id="metric-total-companies">0</div>
+                    </div>
+                    <div class="metric-icon gray"><i class="fa-solid fa-building"></i></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-details">
+                        <p>Cờ Xám (Raw data)</p>
+                        <div class="metric-value" id="metric-gray-flags">0</div>
+                    </div>
+                    <div class="metric-icon gray" style="background-color: var(--soft-gray); color: var(--gray);"><i class="fa-solid fa-flag"></i></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-details">
+                        <p>Cờ Vàng (Contact)</p>
+                        <div class="metric-value" id="metric-yellow-flags">0</div>
+                    </div>
+                    <div class="metric-icon yellow"><i class="fa-solid fa-flag"></i></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-details">
+                        <p>Cờ Xanh (Approved)</p>
+                        <div class="metric-value" id="metric-green-flags">0</div>
+                    </div>
+                    <div class="metric-icon green"><i class="fa-solid fa-flag"></i></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-details">
+                        <p>Cờ xanh chờ duyệt</p>
+                        <div class="metric-value" id="metric-pending-approvals" style="color: var(--yellow);">0</div>
+                    </div>
+                    <div class="metric-icon yellow" style="background-color: rgba(234, 179, 8, 0.15);"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                </div>
+            </section>
+
+            <!-- TAB 1: CẮM CỜ (FLAGGING - DETAILED WORKSPACE) -->
+            <section class="tab-panel active" id="tab-cam-co">
+                <div class="split-workspace">
+                    
+                    <!-- Left: Companies List Table -->
+                    <div class="left-panel">
+                        <div class="panel-card" style="flex-grow: 1; display: flex; flex-direction: column;">
+                            <div class="panel-header">
+                                <div class="panel-title">
+                                    <i class="fa-solid fa-database" style="color: var(--primary-2);"></i>
+                                    Danh sách dữ liệu khách hàng
+                                </div>
+                            </div>
+                            
+                            <!-- Search and Advanced Filters -->
+                            <div class="filter-bar">
+                                <div class="search-input-wrapper">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" class="form-control" id="company-search" placeholder="Tìm tên công ty, website, mã khách hàng...">
+                                </div>
+                                
+                                <select class="form-control filter-select" id="filter-flag">
+                                    <option value="all">Tất cả Cờ</option>
+                                    <option value="gray">Cờ Xám (Chưa owner)</option>
+                                    <option value="yellow">Cờ Vàng (Đã có contact)</option>
+                                    <option value="green">Cờ Xanh (Đã duyệt owner)</option>
+                                    <option value="pending">Cờ xanh chờ duyệt</option>
+                                </select>
+                                
+                                <select class="form-control filter-select" id="filter-country">
+                                    <option value="all">Tất cả Quốc gia</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                                
+                                <select class="form-control filter-select" id="filter-type">
+                                    <option value="all">Loại công ty</option>
+                                    <option value="Distributor">Distributor</option>
+                                    <option value="Manufacturer">Manufacturer</option>
+                                    <option value="Representative">Representative</option>
+                                    <option value="Sai mục tiêu">Sai mục tiêu</option>
+                                    <option value="Chưa rõ">Chưa rõ</option>
+                                </select>
+                                
+                                <select class="form-control filter-select" id="filter-level">
+                                    <option value="all">Level khách</option>
+                                    <option value="Diamond">Diamond</option>
+                                    <option value="Platinum">Platinum</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="Agreement">Agreement</option>
+                                    <option value="none">Chưa xếp hạng</option>
+                                </select>
+
+                                <div style="display: flex; align-items: center; gap: 4px; background: var(--bg-primary); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <input type="checkbox" id="filter-top-distributor" style="cursor:pointer;">
+                                    <label for="filter-top-distributor" style="font-size:11px; font-weight:700; cursor:pointer; color: var(--pink);">TOP 30</label>
+                                </div>
+                                
+                                <button class="btn btn-secondary btn-sm" id="btn-clear-filters" title="Xóa bộ lọc">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Master Grid Table -->
+                            <div class="table-container" style="flex-grow: 1; max-height: 520px; overflow-y: auto;">
+                                <table class="data-table" id="companies-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã Khách Hàng</th>
+                                            <th>Tên Công Ty</th>
+                                            <th>Quốc gia</th>
+                                            <th>Trạng thái Cờ</th>
+                                            <th>Phân loại</th>
+                                            <th>Owner thực tế</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="companies-table-body">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                                <div class="empty-state" id="companies-empty-state" style="display: none;">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <p>Không tìm thấy công ty nào phù hợp bộ lọc.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Selected Company 6-card Detail Panel -->
+                    <div class="right-panel">
+                        <div class="panel-card" style="height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 600px;">
+                            <div class="panel-header" style="margin-bottom: 0;">
+                                <div class="panel-title">
+                                    <i class="fa-solid fa-folder-open" style="color: var(--primary-2);"></i>
+                                    Thông tin chi tiết & Cắm cờ
+                                </div>
+                            </div>
+                            
+                            <!-- Detail Container with 6 Cards -->
+                            <div id="company-detail-panel" style="flex-grow: 1; display: none; flex-direction: column; gap: 12px;">
+                                
+                                <div style="display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-tertiary); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                    <div>
+                                        <h3 id="detail-company-title" style="font-size: 16px; font-weight:700; color: var(--text-primary);">Tên Công Ty</h3>
+                                        <span id="detail-company-id-badge" style="font-family:'JetBrains Mono'; font-size:11px; color: var(--primary-2); font-weight:700;">MÃ-0000</span>
+                                    </div>
+                                    <span id="detail-company-flag-tag" class="tag gray">Cờ xám</span>
+                                </div>
+                                
+                                <div class="scrollable-content" style="max-height: 520px; overflow-y: auto; padding-right: 4px; display:flex; flex-direction:column; gap:12px;">
+                                    
+                                    <!-- Card 1: Thông tin công ty -->
+                                    <div class="detail-card">
+                                        <h4>
+                                            <span><i class="fa-solid fa-circle-info"></i> 1. Hồ sơ doanh nghiệp</span>
+                                        </h4>
+                                        <div class="detail-card-content">
+                                            <div class="detail-item"><span class="detail-label">Quốc gia:</span><span class="detail-val" id="det-country">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Website:</span><span class="detail-val" id="det-website">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Loại hình:</span><span class="detail-val" id="det-type">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Xếp hạng (Level):</span><span class="detail-val" id="det-level">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Nguồn data:</span><span class="detail-val" id="det-source">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">TOP 30 Distributor:</span><span class="detail-val" id="det-top">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Sales địa bàn:</span><span class="detail-val" id="det-sales-area">-</span></div>
+                                            <div class="detail-item"><span class="detail-label">Owner thực tế:</span><span class="detail-val" id="det-owner-actual">-</span></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card 2: Contact của công ty -->
+                                    <div class="detail-card">
+                                        <h4 style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span><i class="fa-solid fa-address-book"></i> 2. Danh sách Contact cá nhân</span>
+                                            <button class="btn btn-secondary btn-sm" id="btn-open-add-contact" style="padding: 2px 8px; font-size:10px;"><i class="fa-solid fa-plus"></i> Thêm Contact</button>
+                                        </h4>
+                                        <div class="detail-card-content">
+                                            <div class="contact-list" id="det-contacts-list">
+                                                <!-- Contact Items -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card 4: Khu vực Cắm cờ & Phê duyệt (Ownership) -->
+                                    <div class="detail-card" style="background-color: var(--soft-gray); border: 1.5px solid var(--border-color);">
+                                        <h4>
+                                            <span><i class="fa-solid fa-flag-checkered"></i> 4. Quản lý trạng thái cờ</span>
+                                        </h4>
+                                        <div class="detail-card-content" style="gap:10px;">
+                                            <!-- Current Ownership Status Message -->
+                                            <div id="flag-ownership-msg" style="padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600; line-height:1.4;">
+                                                Chưa có ai phụ trách chính thức công ty này.
+                                            </div>
+                                            
+                                            <!-- Action Area for Sales / Lead -->
+                                            <div id="flag-actions-area" style="display:flex; flex-direction:column; gap:8px;">
+                                                <!-- Button Cắm cờ vàng -->
+                                                <button class="btn btn-warning" id="btn-flag-yellow" style="width:100%;">
+                                                    <i class="fa-solid fa-flag" style="color:var(--yellow)"></i> Cắm Cờ Vàng (Khai thác liên hệ)
+                                                </button>
+                                                
+                                                <!-- Button Đề xuất cờ xanh -->
+                                                <button class="btn btn-success" id="btn-flag-green-propose" style="width:100%;">
+                                                    <i class="fa-solid fa-flag" style="color:var(--green)"></i> Đề xuất Cờ Xanh (Xác nhận Owner)
+                                                </button>
+                                                
+                                                <!-- Lead Approvals buttons -->
+                                                <div id="lead-approval-buttons" style="display:none; gap:10px;">
+                                                    <button class="btn btn-success" id="btn-lead-approve-green" style="flex-grow:1;"><i class="fa-solid fa-check"></i> Phê Duyệt Cờ Xanh</button>
+                                                    <button class="btn btn-danger" id="btn-lead-reject-green" style="flex-grow:1;"><i class="fa-solid fa-xmark"></i> Từ Chối</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card 5: Sản phẩm quan tâm & mẫu -->
+                                    <div class="detail-card">
+                                        <h4 style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span><i class="fa-solid fa-capsules"></i> 5. Sản phẩm quan tâm & Gửi mẫu</span>
+                                            <button class="btn btn-secondary btn-sm" id="btn-open-add-product" style="padding: 2px 8px; font-size:10px;"><i class="fa-solid fa-plus"></i> Quan tâm</button>
+                                        </h4>
+                                        <div class="detail-card-content">
+                                            <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-bottom:-4px;">Sản phẩm quan tâm (từ Master Product List):</div>
+                                            <ul id="det-products-list" style="padding-left:16px; font-size:12px;">
+                                                <!-- Dynamic product list -->
+                                            </ul>
+                                            
+                                            <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:6px; margin-bottom:-4px;">Lịch sử gửi mẫu:</div>
+                                            <div id="det-samples-list" style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
+                                                <!-- Sample list -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card 6: Direct meeting & Trip -->
+                                    <div class="detail-card">
+                                        <h4 style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span><i class="fa-solid fa-plane"></i> 6. Công tác & Direct meeting</span>
+                                            <button class="btn btn-secondary btn-sm" id="btn-open-add-trip" style="padding: 2px 8px; font-size:10px;"><i class="fa-solid fa-plus"></i> Link Trip</button>
+                                        </h4>
+                                        <div class="detail-card-content">
+                                            <div id="det-trips-list" style="display:flex; flex-wrap:wrap; gap:6px;">
+                                                <!-- Trips tags -->
+                                            </div>
+                                            <div id="det-meeting-notes" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); padding: 8px 10px; border-radius: 6px; font-size:12px; font-style:italic;">
+                                                Chưa có ghi chú họp trực tiếp.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card 3: Lịch sử tương tác / Audit Trail -->
+                                    <div class="detail-card">
+                                        <h4>
+                                            <span><i class="fa-solid fa-history"></i> 3. Lịch sử phê duyệt & Tẩy cờ (Audit)</span>
+                                        </h4>
+                                        <div class="detail-card-content">
+                                            <div class="timeline" id="det-audit-timeline">
+                                                <!-- Timeline point item -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+
+                                <!-- Footer actions for quick links to other tabs -->
+                                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:12px; margin-top:auto;">
+                                    <span style="font-size:11px; font-weight:600; color:var(--text-muted);">Móc nối dữ liệu:</span>
+                                    <div style="display:flex; gap:6px;">
+                                        <button class="btn btn-secondary btn-sm" id="btn-link-pex" title="Đẩy sang P-ex Agreement"><i class="fa-solid fa-handshake"></i> P-ex</button>
+                                        <button class="btn btn-secondary btn-sm" id="btn-link-hoso" title="Đẩy sang Đăng ký Hồ sơ"><i class="fa-solid fa-file-medical"></i> Hồ sơ</button>
+                                        <button class="btn btn-secondary btn-sm" id="btn-link-donhang" title="Đẩy sang Đơn hàng"><i class="fa-solid fa-file-invoice-dollar"></i> Đơn hàng</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- No selection placeholder -->
+                            <div class="empty-state" id="company-detail-empty" style="margin: auto;">
+                                <i class="fa-solid fa-building-circle-click"></i>
+                                <p style="font-weight:600; color: var(--text-secondary); margin-top:8px;">Chưa chọn Công ty</p>
+                                <p style="font-size:12px; max-width:240px; margin: 4px auto 0;">Hãy click chọn một công ty trong danh sách bên trái để thực hiện cắm cờ hoặc xem chi tiết.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </section>
+
+            <!-- TAB 2: P-EX CODE / AGREEMENTS (READ ONLY VIEW) -->
+            <section class="tab-panel" id="tab-pex-code">
+                <div class="readonly-banner">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <div class="readonly-banner-text">
+                        <h3>Dữ liệu đồng bộ: P-ex Agreements (Độc quyền & Thỏa thuận thương mại)</h3>
+                        <p>Tab này hiển thị thỏa thuận sản phẩm độc quyền với đối tác dựa trên mã khách hàng <strong>company_id</strong> được móc nối từ tab Cắm cờ.</p>
+                    </div>
+                </div>
+                
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-handshake" style="color: var(--accent-blue); margin-right:6px;"></i>
+                            Danh sách Thỏa thuận P-ex thương mại
+                        </div>
+                        <div style="width:300px;">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" class="form-control" id="pex-search" placeholder="Tìm mã công ty, số thỏa thuận...">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Khách Hàng</th>
+                                    <th>Tên Công Ty</th>
+                                    <th>Quốc Gia</th>
+                                    <th>Sản Phẩm Thỏa Thuận</th>
+                                    <th>Thỏa Thuận Độc Quyền</th>
+                                    <th>Số Hợp Đồng / Annex</th>
+                                    <th>Owner phụ trách</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pex-table-body">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: HỒ SƠ / DOSSIER REGISTRATION (READ ONLY VIEW) -->
+            <section class="tab-panel" id="tab-ho-so">
+                <div class="readonly-banner">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <div class="readonly-banner-text">
+                        <h3>Dữ liệu đồng bộ: Quản lý Đăng ký Hồ sơ Sản phẩm (Dossier Status)</h3>
+                        <p>Theo dõi tình trạng nộp hồ sơ xin số đăng ký lưu hành thuốc của công ty khách hàng (linked qua <strong>company_id</strong>).</p>
+                    </div>
+                </div>
+                
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-file-medical" style="color: var(--accent-blue); margin-right:6px;"></i>
+                            Tình trạng Đăng ký số lưu hành dược phẩm
+                        </div>
+                        <div style="width:300px;">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" class="form-control" id="hoso-search" placeholder="Tìm mã công ty, sản phẩm...">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Khách Hàng</th>
+                                    <th>Tên Công Ty</th>
+                                    <th>Quốc Gia</th>
+                                    <th>Sản Phẩm Đăng Ký</th>
+                                    <th>Số Dossier</th>
+                                    <th>Trạng Thái Đăng Ký</th>
+                                    <th>Ngày Nộp</th>
+                                    <th>Hạn Số Đăng Ký</th>
+                                    <th>Owner thực tế</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hoso-table-body">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ĐƠN HÀNG / ORDERS (READ ONLY VIEW) -->
+            <section class="tab-panel" id="tab-don-hang">
+                <div class="readonly-banner">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <div class="readonly-banner-text">
+                        <h3>Dữ liệu đồng bộ: Báo cáo Đơn Hàng Xuất Khẩu (Export Order Book)</h3>
+                        <p>Quản lý doanh số thực tế, tình trạng vật tư/nhãn mác (Maquette, DOC) được liên kết trực tiếp với mã khách hàng <strong>company_id</strong>.</p>
+                    </div>
+                </div>
+                
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-file-invoice-dollar" style="color: var(--accent-blue); margin-right:6px;"></i>
+                            Theo dõi Hợp đồng xuất khẩu & Doanh thu
+                        </div>
+                        <div style="width:300px;">
+                            <div class="search-input-wrapper">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" class="form-control" id="order-search" placeholder="Tìm mã đơn hàng, công ty...">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Đơn Hàng</th>
+                                    <th>Mã Khách Hàng</th>
+                                    <th>Tên Công Ty</th>
+                                    <th>Sản Phẩm BFO</th>
+                                    <th>Số Lượng (Min/Max)</th>
+                                    <th>Trị Giá (USD)</th>
+                                    <th>Shipping Route</th>
+                                    <th>Tình trạng Maquette</th>
+                                    <th>Tình trạng DOC</th>
+                                    <th>Trạng thái ĐH</th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-table-body">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL 1: THÊM CÔNG TY RAW MỚI -->
+    <div class="modal-overlay" id="modal-create-company">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Thêm Mới Công Ty (Raw Data)</h2>
+                <button class="btn-icon" id="btn-close-company-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-create-company">
+                <div class="modal-body">
+                    
+                    <!-- Realtime Check Trùng -->
+                    <div class="duplicate-warning-box" id="company-dup-alert">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div id="company-dup-msg">Cảnh báo: Tên hoặc Website này trùng lặp với dữ liệu đã tồn tại!</div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="comp-name">Tên Công Ty <span>*</span></label>
+                            <input type="text" class="form-control" id="comp-name" required placeholder="Ví dụ: Fayodhawr Medical">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comp-country">Quốc Gia <span>*</span></label>
+                            <select class="form-control" id="comp-country" required>
+                                <option value="" disabled selected>Chọn quốc gia</option>
+                                <option value="Azerbaijan">Azerbaijan (AZE)</option>
+                                <option value="Mongolia">Mongolia (MNG)</option>
+                                <option value="Philippines">Philippines (PHL)</option>
+                                <option value="Cambodia">Cambodia (KHM)</option>
+                                <option value="Ethiopia">Ethiopia (ETH)</option>
+                                <option value="Myanmar">Myanmar (MMR)</option>
+                                <option value="Uzbekistan">Uzbekistan (UZB)</option>
+                                <option value="Khác">Quốc gia khác</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="comp-website">Website hoặc Email Domain</label>
+                            <input type="text" class="form-control" id="comp-website" placeholder="fayodhawr.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comp-type">Phân loại công ty <span>*</span></label>
+                            <select class="form-control" id="comp-type" required>
+                                <option value="Distributor">Distributor</option>
+                                <option value="Manufacturer">Manufacturer</option>
+                                <option value="Representative">Representative Office</option>
+                                <option value="Sai mục tiêu">Sai mục tiêu</option>
+                                <option value="Chưa rõ" selected>Chưa rõ</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="comp-level">Xếp hạng Level khách hàng</label>
+                            <select class="form-control" id="comp-level">
+                                <option value="none" selected>Chưa xếp hạng</option>
+                                <option value="Diamond">Diamond</option>
+                                <option value="Platinum">Platinum</option>
+                                <option value="Gold">Gold</option>
+                                <option value="Agreement">Agreement</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comp-source">Nguồn dữ liệu <span>*</span></label>
+                            <select class="form-control" id="comp-source" required>
+                                <option value="File raw" selected>File raw hệ thống</option>
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="Google">Google Search</option>
+                                <option value="Hội chợ">Hội chợ Triển lãm (CPHI...)</option>
+                                <option value="Trip">Chuyến đi công tác</option>
+                                <option value="Nội bộ cũ">Data cũ nội bộ</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="flex-direction:row; align-items:center; gap:10px; padding-top:24px;">
+                            <input type="checkbox" id="comp-is-top" style="width:18px; height:18px; cursor:pointer;">
+                            <label class="form-label" for="comp-is-top" style="color:var(--pink); font-weight:800; cursor:pointer;">TOP 30 Distributor tại nước sở tại</label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comp-sales-assigned">Sales phụ trách địa bàn</label>
+                            <input type="text" class="form-control" id="comp-sales-assigned" readonly style="background-color: var(--bg-tertiary);">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-company">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-company">Thêm công ty</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: THÊM CONTACT MỚI -->
+    <div class="modal-overlay" id="modal-add-contact">
+        <div class="modal-content" style="width: 480px;">
+            <div class="modal-header">
+                <h2>Thêm Contact Cá Nhân Mới</h2>
+                <button class="btn-icon" id="btn-close-contact-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-add-contact">
+                <div class="modal-body">
+                    
+                    <div class="duplicate-warning-box" id="contact-dup-alert">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div id="contact-dup-msg">Trùng email/số điện thoại contact!</div>
+                    </div>
+                    
+                    <input type="hidden" id="contact-company-id">
+                    
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="con-name">Họ và Tên <span>*</span></label>
+                            <input type="text" class="form-control" id="con-name" required placeholder="Ibrahim Mohammed">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="con-position">Chức vụ</label>
+                            <input type="text" class="form-control" id="con-position" placeholder="Import Manager / CEO / Procurement...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="con-email">Email Liên Hệ</label>
+                            <input type="email" class="form-control" id="con-email" placeholder="email@company.com">
+                            <span style="font-size:10px; color:var(--text-muted);">Cần có email hoặc số điện thoại để đạt trạng thái cờ vàng.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="con-phone">Số Điện thoại / WhatsApp</label>
+                            <input type="text" class="form-control" id="con-phone" placeholder="+123 456 789">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="con-im">Kênh IM khác (Viber, WeChat, Telegram)</label>
+                            <input type="text" class="form-control" id="con-im" placeholder="Telegram @ibrahim">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="con-status">Trạng thái contact <span>*</span></label>
+                            <select class="form-control" id="con-status" required>
+                                <option value="Mới tìm" selected>Mới tìm thấy</option>
+                                <option value="Đã nhắn">Đã liên hệ/nhắn tin</option>
+                                <option value="Có phản hồi">Có phản hồi (Reply)</option>
+                                <option value="Sai người">Sai người (Wrong contact)</option>
+                                <option value="Người quyết định">Người quyết định (Decision maker)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-contact">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-contact">Lưu Contact</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: ĐỀ XUẤT CỜ XANH (PHẢI CÓ BẰNG CHỨNG) -->
+    <div class="modal-overlay" id="modal-propose-green">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Đề Xuất Phê Duyệt Cờ Xanh (Chốt Owner)</h2>
+                <button class="btn-icon" id="btn-close-propose-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-propose-green">
+                <div class="modal-body">
+                    <input type="hidden" id="propose-company-id">
+                    
+                    <div style="background-color: var(--soft-green); border-left:4px solid var(--green); padding:10px; border-radius:6px; font-size:12px; color:var(--text-secondary); margin-bottom:14px; line-height:1.4;">
+                        <strong>Quy định nghiệp vụ:</strong> Đề xuất cờ xanh yêu cầu Sales cung cấp bằng chứng rõ ràng (Tạo được group làm việc chung với sếp khách HOẶC email trao đổi reply tối thiểu 2 lần).
+                    </div>
+                    
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="prop-type">Hình thức cắm cờ xanh <span>*</span></label>
+                            <select class="form-control" id="prop-type" required>
+                                <option value="group" selected>Tạo group chung với quản lý/người quyết định</option>
+                                <option value="email">Nhận được email phản hồi tối thiểu 2 lần</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Group details (Shows if Type is group) -->
+                        <div class="form-group" id="prop-group-fields">
+                            <label class="form-label" for="prop-group-name">Tên Group làm việc <span>*</span></label>
+                            <input type="text" class="form-control" id="prop-group-name" placeholder="Ví dụ: PharmaExport x Fayodhawr Team">
+                        </div>
+                        
+                        <!-- Email details (Shows if Type is email) -->
+                        <div class="form-group" id="prop-email-fields" style="display:none;">
+                            <label class="form-label" for="prop-email-replies">Số lượt email phản hồi <span>*</span></label>
+                            <input type="number" class="form-control" id="prop-email-replies" min="2" value="2">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="prop-file">Upload ảnh chụp bằng chứng (Screenshot) <span>*</span></label>
+                            <input type="file" class="form-control" id="prop-file" accept="image/*">
+                            <span style="font-size:10px; color:var(--text-muted);">Đính kèm ảnh chứng minh tương tác thực tế với đối tác.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="prop-note">Ghi chú gửi Leader duyệt</label>
+                            <textarea class="form-control" id="prop-note" rows="3" placeholder="Ghi chú thêm về khách hàng hoặc bối cảnh trao đổi..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-propose">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi Đề Xuất</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: LÝ DO TỪ CHỐI CỜ XANH -->
+    <div class="modal-overlay" id="modal-reject-green">
+        <div class="modal-content" style="width:400px;">
+            <div class="modal-header">
+                <h2>Từ Chối Duyệt Cờ Xanh</h2>
+                <button class="btn-icon" id="btn-close-reject-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="reject-company-id">
+                <div class="form-group">
+                    <label class="form-label" for="reject-reason">Lý do từ chối <span>*</span></label>
+                    <textarea class="form-control" id="reject-reason" rows="3" required placeholder="Nhập lý do từ chối phê duyệt cờ xanh..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-reject">Hủy</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-reject">Xác nhận Từ chối</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: THÊM SẢN PHẨM QUAN TÂM -->
+    <div class="modal-overlay" id="modal-add-product">
+        <div class="modal-content" style="width:420px;">
+            <div class="modal-header">
+                <h2>Thêm Sản Phẩm Quan Tâm</h2>
+                <button class="btn-icon" id="btn-close-product-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-add-product">
+                <div class="modal-body">
+                    <input type="hidden" id="product-company-id">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="prod-select">Chọn sản phẩm Dược phẩm <span>*</span></label>
+                            <select class="form-control" id="prod-select" required>
+                                <!-- Master products list -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="prod-purpose">Mục tiêu trao đổi</label>
+                            <select class="form-control" id="prod-purpose">
+                                <option value="Hỏi giá">Chỉ hỏi giá (Quotation)</option>
+                                <option value="Gửi mẫu" selected>Gửi mẫu thử (Sample)</option>
+                                <option value="Đăng ký">Đăng ký số lưu hành (Registration)</option>
+                                <option value="Order">Lên đơn hàng (Order)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="sample-sent-check" style="flex-direction:row; align-items:center; gap:8px; padding-top:10px;">
+                            <input type="checkbox" id="prod-sample-sent" style="width:18px; height:18px; cursor:pointer;">
+                            <label class="form-label" for="prod-sample-sent" style="cursor:pointer;">Đã gửi mẫu sản phẩm này</label>
+                        </div>
+                        <div class="form-group" id="sample-date-group" style="display:none;">
+                            <label class="form-label" for="prod-sample-date">Ngày gửi mẫu</label>
+                            <input type="date" class="form-control" id="prod-sample-date">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="prod-feedback">Phản hồi của khách (nếu có)</label>
+                            <textarea class="form-control" id="prod-feedback" rows="2" placeholder="Khách thích vị ngọt, thuốc tan tốt..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-product">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: THÊM TRIP / DIRECT MEETING -->
+    <div class="modal-overlay" id="modal-add-trip">
+        <div class="modal-content" style="width:400px;">
+            <div class="modal-header">
+                <h2>Liên Kết Chuyến Đi Công Tác (Trip)</h2>
+                <button class="btn-icon" id="btn-close-trip-modal" style="border:none; font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="form-add-trip">
+                <div class="modal-body">
+                    <input type="hidden" id="trip-company-id">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="form-group">
+                            <label class="form-label" for="trip-select">Chọn chuyến công tác liên kết <span>*</span></label>
+                            <select class="form-control" id="trip-select" required>
+                                <option value="Trip Châu Á 2026">Trip Châu Á - Thái Bình Dương 2026</option>
+                                <option value="Hội chợ CPHI Châu Âu 2026">Hội chợ CPHI Châu Âu 2026</option>
+                                <option value="Triển lãm Pharmedi VN 2026">Triển lãm Dược Pharmedi VN 2026</option>
+                                <option value="Trip Đông Âu 2025">Trip Đông Âu 2025 (Lịch sử)</option>
+                                <option value="Gặp trực tiếp tại Nhà máy">Khách sang thăm nhà máy Việt Nam</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="trip-meeting-note">Ghi chú họp trực tiếp <span>*</span></label>
+                            <textarea class="form-control" id="trip-meeting-note" rows="3" required placeholder="Ghi chú nội dung gặp mặt trực tiếp, người tham dự..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-trip">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Liên kết</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
